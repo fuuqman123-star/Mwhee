@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Untuk Kamu</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        /* FOTO KOLASE DIKUNCI FULLSCREEN 9:16 */
+        .bg-kolase {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: fill; 
+            z-index: 1;
+        }
+
+        /* Efek remang-remang biar teks terlihat jelas */
+        .overlay-gelap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.25);
+            z-index: 2;
+        }
+
+        /* Container Konten Utama */
+        .main-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* TOMBOL MULAI DI AWAL (Dikunci di foto ketiga / paling bawah) */
+        #welcome-screen {
+            position: absolute;
+            bottom: 12%; 
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Tampilan Layar Cerita (GIF + Kata-kata) */
+        .story-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* MODIFIKASI: Kompresi Resolusi Rendah untuk GIF */
+        .gif-display {
+            width: 130px;        /* Diperkecil sedikit agar load memory lebih ringan */
+            height: 130px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            
+            /* Trik CSS paksa kompresi ke resolusi rendah/pixelated */
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -o-pixelated;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: pixelated;
+            transform: translateZ(0); /* Akselerasi hardware HP */
+        }
+
+        .text-display {
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,1), 0px 0px 10px rgba(0,0,0,0.5);
+            text-align: center;
+            padding: 0 10px;
+            min-height: 60px;
+        }
+
+        /* Bungkus area tombol khusus untuk aksi prank */
+        .btn-wrapper {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            position: relative;
+            height: 80px;
+        }
+
+        /* Desain Tombol Modern */
+        .btn {
+            padding: 14px 45px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #ff4b2b, #ff416c);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+            transition: transform 0.1s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Tombol Pilihan Positif (Iya / Sayang) */
+        .btn-yes {
+            background: linear-gradient(45deg, #25D366, #075E54) !important;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4) !important;
+        }
+
+        /* Desain Tombol "Gak" saat mode iseng aktif */
+        .btn-iseng {
+            background: linear-gradient(45deg, #757f9a, #4a569d) !important;
+            box-shadow: 0 5px 15px rgba(74, 86, 157, 0.4) !important;
+            transition: all 0.15s ease-out !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <img class="bg-kolase" src="background.jpg" alt="Latar Belakang">
+    
+    <div class="overlay-gelap"></div>
+
+    <audio id="backsound" src="musik.mp3" loop></audio>
+
+    <div class="main-container">
+
+        <div id="welcome-screen">
+            <button class="btn" onclick="startStory()">Mulai</button>
+        </div>
+
+        <div id="story-screen" class="story-container">
+            <img id="gif-target" class="gif-display" src="" alt="Animasi">
+            <p id="text-target" class="text-display"></p>
+            
+            <div class="btn-wrapper" id="btn-container">
+                <button id="action-btn" class="btn" onclick="nextStep()">Lanjutkan</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const storyData = [
+            {
+                gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExZm5penJ6M2Z2Y212azB0eWYyd3R0NTBmajlqdnIxcTg5ODNwdDE5YyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/4IKybi5zUz6nRGj19u/giphy.gif", 
+                text: "Hai! Ada sesuatu yang mau aku sampein ke kamu..."
+            },
+            {
+                gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2JyOHJ4ZmlzMXIwMXF3MWt0ZzMzZHoxcGd5OWkxNGp0Ymp5MGNlZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/BzQxrkjC4DQRa23gy7/giphy.gif", 
+                text: "Belakangan ini aku mikirin kamu banget."
+            },
+            {
+                gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeTk1MndyZWc4bGJqN3UyMDlsNWtjcmp4ZGR0bnkzYjM1bWY2ODZvYSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/HIaQiukPNNgYAgmdM2/giphy.gif", 
+                text: "maaf yah belom bisa ngasih tau siapa aku"
+            },
+            {
+                gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeTk1MndyZWc4bGJqN3UyMDlsNWtjcmp4ZGR0bnkzYjM1bWY2ODZvYSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/VzLHFzgU9aR2nrq5Yp/giphy.gif", 
+                text: "Tapi aku punya beberapa pertanyaan nih, jawab jujur ya! 🤭"
+            },
+            {
+                isPrank: true,
+                gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExZm5penJ6M2Z2Y212azB0eWYyd3R0NTBmajlqdnIxcTg5ODNwdDE5YyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/4IKybi5zUz6nRGj19u/giphy.gif", 
+                text: "Pertanyaan 1: Menurut kamu, aku ini orangnya manis gak? Hahaha 🤫",
+                yesText: "Manis Kok",
+                noText: "Pede Banget"
+            },
+            {
+                isPrank: true,
+                gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNDlpM3k1b3VoYTgzYXI5bjlibG0zdmRxenhsMjAyMGY0YmRmZTUybSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/yc2pHdAoxVOrJ2m5Ha/giphy.gif", 
+                text: "Pertanyaan 2: kamu risih gak sama aku??",
+                yesText: "B aja",
+                noText: "risih banget"
+            },
+            {
+                isPrank: true,
+                gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdDMweWY0enR4Zzd3OHh3cjRudWlhanl5bjhmZnM4eTFqMjUxeGx5OCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KztT2c4u8mYYUiMKdJ/giphy.gif", 
+                text: "Pertanyaan 3: Sebenarnya... kamu ada rasa nyaman gak chatingan sama aku? mwehehe.. 🤔",
+                yesText: "Nyaman..",
+                noText: "B aja"
+            },
+            {
+                isPrank: true,
+                isLast: true, 
+                gif: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExeTk1MndyZWc4bGJqN3UyMDlsNWtjcmp4ZGR0bnkzYjM1bWY2ODZvYSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/wsOUK1nwE7gWCWvgj3/giphy.gif", 
+                text: "Pertanyaan Terakhir:  Pencet tombol hijau buat kunci jawaban! 🫶",
+                yesText: "Kirim Jawaban via WA",
+                noText: "Gak Mau"
+            }
+        ];
+
+        let currentStep = 0;
+        let tancapIseng = 0; 
+        
+        const whatsappNumber = "6285814205782"; 
+        const whatsappMessage = encodeURIComponent("Hai! Aku udah jawab semua 5 pertanyaan seru dari kamu... Sini hadiahnya! 😜🫶");
+
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const storyScreen = document.getElementById('story-screen');
+        const gifTarget = document.getElementById('gif-target');
+        const textTarget = document.getElementById('text-target');
+        const btnContainer = document.getElementById('btn-container');
+        const audio = document.getElementById('backsound');
+
+        function startStory() {
+            welcomeScreen.style.display = 'none';
+            storyScreen.style.display = 'flex';
+            
+            audio.play().catch(function(error) {
+                console.log("Musik dijeda sistem browser:", error);
+            });
+
+            renderStep();
+        }
+
+        function renderStep() {
+            const currentData = storyData[currentStep];
+            
+            gifTarget.src = currentData.gif;
+            textTarget.innerText = currentData.text;
+
+            if (currentData.isPrank) {
+                tancapIseng = 0; 
+                setupPrankButtons(currentData);
+            } else {
+                btnContainer.innerHTML = `<button id="action-btn" class="btn" onclick="nextStep()">Lanjutkan</button>`;
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < storyData.length - 1) {
+                currentStep++;
+                storyScreen.style.animation = 'none';
+                storyScreen.offsetHeight; 
+                storyScreen.style.animation = 'fadeIn 0.5s ease';
+                renderStep();
+            }
+        }
+
+        function setupPrankButtons(data) {
+            btnContainer.innerHTML = `
+                <button id="btn-yes" class="btn btn-yes">${data.yesText}</button>
+                <button id="btn-no" class="btn btn-iseng" style="position: relative;">${data.noText}</button>
+            `;
+
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+
+            btnYes.onclick = function() {
+                if (data.isLast) {
+                    window.location.href = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+                } else {
+                    nextStep();
+                }
+            };
+
+            const pindahTombol = function(e) {
+                e.preventDefault();
+                tancapIseng++;
+
+                if (tancapIseng >= 4) {
+                    btnNo.remove();
+                } else {
+                    const x = Math.random() * (window.innerWidth - 130) - (window.innerWidth / 2 - 65);
+                    const y = Math.random() * (window.innerHeight - 380) - (window.innerHeight / 2 - 140);
+                    
+                    btnNo.style.position = 'absolute';
+                    btnNo.style.left = `${x}px`;
+                    btnNo.style.top = `${y}px`;
+                }
+            };
+
+            btnNo.addEventListener('pointerdown', pindahTombol);
+            btnNo.addEventListener('touchstart', pindahTombol);
+        }
+    </script>
+</body>
+</html>
